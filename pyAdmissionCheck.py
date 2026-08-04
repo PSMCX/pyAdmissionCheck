@@ -154,7 +154,7 @@ def auto_query():
                                 if "温馨提示" not in all_lines[idx + 1]:
                                     target_status = all_lines[idx + 1]
                                 else:
-                                    target_status = "暂无物流结果"
+                                    target_status = "暂无物流，请耐心等待"
                             break
 
                     print(f"========== [{current_time}] 查询结果 ==========")
@@ -164,7 +164,7 @@ def auto_query():
                         # ==================== 核心判断逻辑 ====================
                         if target_status != LAST_SAVED_STATUS:
                             # 内容完全一致：弹窗 + 保存
-                            print(f"[{current_time}] 录取结果更新！")
+                            print(f"[{current_time}] \033[32m录取结果更新！\033[0m")
                             show_alert(target_status)
                             save_status_to_config(target_status)
                         else:
