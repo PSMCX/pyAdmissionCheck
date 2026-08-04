@@ -1,0 +1,194 @@
+from playwright.sync_api import sync_playwright
+import time
+import tkinter as tk
+from tkinter import messagebox
+import json
+import os
+import sys
+
+# ===================== 路径兼容：源码 / exe打包通用 =====================
+def get_app_root():
+    """自动获取程序根目录（py源码 / exe打包通用）"""
+    if getattr(sys, 'frozen', False):
+        # 打包成exe运行
+        return os.path.dirname(os.path.abspath(sys.executable))
+    else:
+        # 直接py文件运行
+        return os.path.dirname(os.path.abspath(__file__))
+
+def on_exit():
+    messagebox.showinfo("错误", "程序异常，请检查配置文件或网络！")
+    messagebox.showinfo("错误", "若确认无误，请手动访问该查询网站，有任何验证手段，则该程序失效！")
+    messagebox.showinfo("错误", "请手动重启该程序")
+    exit()
+MIN = 6
+def load_config():
+    app_dir = get_app_root()
+    config_path = os.path.join(app_dir, "config.json")
+
+    if not os.path.exists(config_path):
+        root = tk.Tk()
+        root.withdraw()
+        messagebox.showerror("配置缺失", f"未找到配置文件 config.json\n请将config.json放在exe同一文件夹！\n路径：{config_path}")
+        root.destroy()
+        exit(1)
+
+    try:
+        with open(config_path, "r", encoding="utf-8") as f:
+            config = json.load(f)
+        need_keys = ["TARGET_URL", "INPUT_CONTENT", "LOOP_INTERVAL", "HEADLESS", "WAIT_AFTER_CLICK"]
+        for key in need_keys:
+            if key not in config:
+                raise Exception(f"配置文件缺少字段：{key}")
+        # 初始化last_status字段（首次运行不存在时创建）
+        if "last_status" not in config:
+            config["last_status"] = ""
+        if "last_status_update_time" not in config:
+            config["last_status_update_time"] = ""
+        return config, config_path
+    except json.JSONDecodeError:
+        root = tk.Tk()
+        root.withdraw()
+        messagebox.showerror("配置错误", "config.json 格式错误，检查引号、逗号语法！")
+        root.destroy()
+        exit(1)
+    except Exception as e:
+        root = tk.Tk()
+        root.withdraw()
+        messagebox.showerror("配置读取失败", str(e))
+        root.destroy()
+        exit(1)
+
+# 读取配置 + 获取配置文件路径
+cfg, CONFIG_FILE_PATH = load_config()
+TARGET_URL = "https://gjzwfw.www.gov.cn/col/col1388/index.html"
+INPUT_CONTENT = cfg["INPUT_CONTENT"]
+LOOP_INTERVAL = cfg["LOOP_INTERVAL"]
+HEADLESS = cfg["HEADLESS"]
+WAIT_AFTER_CLICK = cfg["WAIT_AFTER_CLICK"]
+# 读取上次保存的状态
+LAST_SAVED_STATUS = cfg.get("last_status", "")
+
+
+
+
+def save_status_to_config(status_text: str):
+    """弹窗关闭后，把最新状态写入config.json的last_status"""
+    try:
+        # 先重新读取最新配置（防止并发修改）
+        with open(CONFIG_FILE_PATH, "r", encoding="utf-8") as f:
+            temp_cfg = json.load(f)
+        # 更新状态，同时记录更新时间
+        temp_cfg["last_status"] = status_text
+        temp_cfg["last_status_update_time"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        # 写回文件，格式化输出方便阅读
+        with open(CONFIG_FILE_PATH, "w", encoding="utf-8") as f:
+            json.dump(temp_cfg, f, ensure_ascii=False, indent=4)
+        print(f"状态已写入config.json -> {status_text}")
+        # 同步更新内存内全局上次状态
+        global LAST_SAVED_STATUS
+        LAST_SAVED_STATUS = status_text
+    except Exception as e:
+        print(f"写入状态到配置文件失败: {str(e)}")
+
+
+def show_alert(status_text: str):
+    """置顶弹窗，展示完整target_status（包含温馨提示）"""
+    root = tk.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    # 弹窗标题：温馨提示，内容为完整状态文本
+    result = messagebox.showinfo("录取状态更新", status_text)
+    root.destroy()
+    return result
+if LOOP_INTERVAL < MIN * 10:
+    messagebox.showinfo("警告",
+                        "你的访问过于频繁，为保证网站正常运行，请在将查询间隔设置在60s以上！")
+    exit()
+def auto_query():
+    global LAST_SAVED_STATUS
+    with sync_playwright() as p:
+        browser = p.chromium.launch(
+            channel="msedge",
+            headless=HEADLESS,
+            args=[
+                "--no-sandbox",
+                "--disable-gpu",
+                "--disable-dev-shm-usage",
+                "--mute-audio"
+            ]
+        )
+        context = browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0"
+        )
+        page = context.new_page()
+
+        print(f"【启动】目标地址：{TARGET_URL}，每{LOOP_INTERVAL}秒查询一次")
+        print(f"当前查询考号：{INPUT_CONTENT}")
+        print(f"程序目录：{get_app_root()}")
+        print(f"上次保存状态：{LAST_SAVED_STATUS}")
+        print("Ctrl + C 停止程序\n")
+        page.goto(TARGET_URL, timeout=30000)
+
+        try:
+            while True:
+                current_time = time.strftime("%Y-%m-%d %H:%M:%S")
+                target_status = None
+                try:
+                    page.locator("#hm").fill(INPUT_CONTENT)
+                    page.locator('button[onclick="test()"]').click()
+                    page.wait_for_timeout(WAIT_AFTER_CLICK)
+
+                    alert_btn = page.locator("#okAlert")
+                    if alert_btn.is_visible(timeout=500):
+                        alert_btn.click()
+                        # print(f"[{current_time}] 查询无结果，自动点击弹窗【确定】")
+                        page.wait_for_timeout(800)
+
+                    result_text = page.locator("body").text_content().strip()
+                    all_lines = [line.strip() for line in result_text.splitlines() if line.strip()]
+
+                    for idx, line in enumerate(all_lines):
+                        if "当前状态" in line:
+                            if idx + 1 < len(all_lines):
+                                target_status = all_lines[idx + 1]
+                            break
+
+                    print(f"========== [{current_time}] 查询结果 ==========")
+                    if target_status:
+                        print(f"当前抓取状态：{target_status}")
+                        print(f"配置内上次状态：{LAST_SAVED_STATUS}")
+                        # ==================== 核心判断逻辑 ====================
+                        if target_status != LAST_SAVED_STATUS:
+                            # 内容完全一致：弹窗 + 保存
+                            print(f"[{current_time}] 录取结果更新！")
+                            show_alert(target_status)
+                            save_status_to_config(target_status)
+                        else:
+                            # 不一致：不弹窗、不保存
+                            print(f"[{current_time}] 暂无新消息")
+                    else:
+                        print("未找到【当前状态】对应内容，跳过处理")
+                    print("="*51 + "\n")
+
+                except Exception as err:
+                    print(f"[{current_time}] 查询失败：{str(err)}\n")
+                    on_exit()
+
+                time.sleep(LOOP_INTERVAL)
+
+        except KeyboardInterrupt:
+            print("\n【停止】收到终止指令，关闭浏览器")
+        finally:
+            browser.close()
+            print("程序已正常退出")
+
+
+if __name__ == "__main__":
+    print("程序作者：bilibili@Personal_Maker vs DouBao")
+    print("该项目不考虑长期维护！config内容无加密，请谨慎分享config文件！！！！")
+    print("如产生不良后果，责任自负，作者概不负责")
+    print("若查询结果为“温馨提示：”，则说明暂无物流信息")
+    print("如果认为有用，请在GitHub/Gitee上给个Star吧~")
+    time.sleep(1)
+    auto_query()

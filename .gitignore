@@ -1,0 +1,7 @@
+build
+dist
+config.json
+.idea
+/Learning.exe
+/Learning.spec
+/all_modules.txt
