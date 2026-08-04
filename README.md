@@ -32,19 +32,30 @@ Edge内核、静音、无沙箱、禁用GPU，减少内存占用，无头模式�
     "HEADLESS": true,
     "WAIT_AFTER_CLICK": 1500,
     "last_status": "",
-    "last_status_update_time": ""
+    "last_status_update_time": "",
+    "MAIL": false,
+    "SENDER": "xxx@qq.com",
+    "AUTHORIZATION_CODE": "NOT PASSWORD",
+    "REVEIVER": "xxx@xxx.com",
+    "SMTP_SERVER": "smtp.qq.com",
+    "SMTP_PORT": 465
 } 
 ```
 ### 2. 字段详细释义
-| 配置项 | 类型 | 说明                                                        | 约束要求                    |
-|--------|------|-----------------------------------------------------------|-------------------------|
-| `TARGET_URL` | string | 该参数已弃用                                                    | 你改了也没用                  |
-| `INPUT_CONTENT` | string | 你的查询编号/准考证号/考生号，程序自动填入页面输入框                               | 填写真实查询内容                |
-| `LOOP_INTERVAL` | int | 循环查询间隔，单位：秒                                               | **必须 ≥60**，小于60程序直接退出警告 |
-| `HEADLESS` | bool | Edge无头模式开关<br>`true`：无浏览器窗口后台静默运行<br>`false`：弹出浏览器可视化窗口调试 | 推荐正式使用true              |
-| `WAIT_AFTER_CLICK` | int | 点击查询按钮后页面等待加载时间，单位毫秒                                      | 建议1000~3000             |
-| `last_status` | string | 程序自动维护，记录上一次抓取到的录取状态，**无需手动修改**                           | 程序自动读写                  |
-| `last_status_update_time` | string | 程序自动维护，上次状态更新时间戳，**无需手动修改**                               | 程序自动读写                  |
+| 配置项                       | 类型           | 说明                                                        | 约束要求                    |
+|---------------------------|--------------|-----------------------------------------------------------|-------------------------|
+| `TARGET_URL`              | string       | 该参数已弃用                                                    | 你改了也没用                  |
+| `INPUT_CONTENT`           | string       | 你的查询编号/准考证号/考生号，程序自动填入页面输入框                               | 填写真实查询内容                |
+| `LOOP_INTERVAL`           | int          | 循环查询间隔，单位：秒                                               | **必须 ≥60**，小于60程序直接退出警告 |
+| `HEADLESS`                | bool         | Edge无头模式开关<br>`true`：无浏览器窗口后台静默运行<br>`false`：弹出浏览器可视化窗口调试 | 推荐正式使用true              |
+| `WAIT_AFTER_CLICK`        | int          | 点击查询按钮后页面等待加载时间，单位毫秒                                      | 建议1000~3000             |
+| `last_status`             | string       | 程序自动维护，记录上一次抓取到的录取状态，**无需手动修改**                           | 程序自动读写                  |
+| `last_status_update_time` | string       | 程序自动维护，上次状态更新时间戳，**无需手动修改**                               | 程序自动读写                  |
+| `MAIL`                    | bool         | 是否发送邮件（不会弄就填false）                                        | 是：ture;否：false          |
+| `SENDER`                  | string       | 发件人邮箱                                                     | 建议QQ邮箱，这样你只要改授权码就行      |
+| `AUTHORIZATION_CODE`      | string       | 授权码，不是密码！！！                                               | 自行搜索获取教程，实在不会就别开这个功能    |
+| `REVEIVER`                | string       | 收件人邮箱                                                     | 不能与发件人邮箱相同，邮箱种类自由       |
+| `SMTP_SERVER & SMTP_PORT`          | string & int | 邮箱对应smtp服务器和代码                                            | 自行在网上搜索，这里提供了QQ邮箱的，是正确的 |
 ### 3. 配置文件注意事项 
 1. 文件必须命名为 `config.json`，和脚本/exe放在**同一文件夹**；
 2. JSON语法严格，键名双引号、逗号不能多余，中文无需转义；

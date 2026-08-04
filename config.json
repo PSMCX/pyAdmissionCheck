@@ -5,5 +5,11 @@
     "HEADLESS": true,
     "WAIT_AFTER_CLICK": 1500,
     "last_status": "暂无物流，请耐心等待",
-    "last_status_update_time": ""
+    "last_status_update_time": "",
+    "MAIL": false,
+    "SENDER": "xxx@qq.com",
+    "AUTHORIZATION_CODE": "NOT PASSWORD",
+    "REVEIVER": "xxx@xxx.com",
+    "SMTP_SERVER": "smtp.qq.com",
+    "SMTP_PORT": 465
 }

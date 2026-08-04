@@ -1,3 +1,5 @@
+from email.mime.multipart import MIMEMultipart
+
 from playwright.sync_api import sync_playwright
 import time
 import tkinter as tk
@@ -5,6 +7,34 @@ from tkinter import messagebox
 import json
 import os
 import sys
+
+import smtplib
+from email.mime.text import MIMEText
+from email.header import Header  # 关键：中文编码头
+
+
+def send_email(content):
+    # 邮件正文
+    # content = "测试邮件内容"
+    msg = MIMEText(content, "plain", "utf-8")
+
+    # ========== 修复核心：Header编码处理中文发件人 ==========
+    # 格式：Header(昵称, 'utf-8').encode() + 邮箱
+    msg["From"] = f"{Header('Python推送', 'utf-8').encode()} <{sender_email}>"
+    msg["To"] = recv_email
+    msg["Subject"] = Header("录取通知书邮件更新", "utf-8").encode()
+    # ======================================================
+
+    try:
+        server = smtplib.SMTP_SSL(smtp_server, smtp_port)
+        server.login(sender_email, auth_code)
+        # 第一个参数必须和From里的邮箱一模一样
+        server.sendmail(sender_email, recv_email, msg.as_string())
+        print("发送成功！")
+    except Exception as e:
+        print("错误：", e)
+    finally:
+        server.quit()
 
 # ===================== 路径兼容：源码 / exe打包通用 =====================
 # 只保留后四个字符，其他替换成*
@@ -43,7 +73,7 @@ def load_config():
     try:
         with open(config_path, "r", encoding="utf-8") as f:
             config = json.load(f)
-        need_keys = ["TARGET_URL", "INPUT_CONTENT", "LOOP_INTERVAL", "HEADLESS", "WAIT_AFTER_CLICK"]
+        need_keys = ["TARGET_URL", "INPUT_CONTENT", "LOOP_INTERVAL", "HEADLESS", "WAIT_AFTER_CLICK", "MAIL", "SENDER", "AUTHORIZATION_CODE", "REVEIVER", "SMTP_SERVER", "SMTP_PORT"]
         for key in need_keys:
             if key not in config:
                 raise Exception(f"配置文件缺少字段：{key}")
@@ -77,6 +107,13 @@ WAIT_AFTER_CLICK = cfg["WAIT_AFTER_CLICK"]
 # 读取上次保存的状态
 LAST_SAVED_STATUS = cfg.get("last_status", "")
 
+mail = cfg["MAIL"]
+sender_email = cfg["SENDER"]
+auth_code = cfg["AUTHORIZATION_CODE"]
+recv_email = cfg["REVEIVER"]
+
+smtp_server = cfg["SMTP_SERVER"]
+smtp_port = cfg["SMTP_PORT"]
 
 
 
@@ -176,6 +213,8 @@ def auto_query():
                         if target_status != LAST_SAVED_STATUS:
                             # 内容完全一致：弹窗 + 保存
                             print(f"[{current_time}] \033[32m录取结果更新！\033[0m")
+                            if mail:
+                                send_email(target_status)
                             show_alert(target_status)
                             save_status_to_config(target_status)
                         else:
