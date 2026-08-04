@@ -151,7 +151,10 @@ def auto_query():
                     for idx, line in enumerate(all_lines):
                         if "当前状态" in line:
                             if idx + 1 < len(all_lines):
-                                target_status = all_lines[idx + 1]
+                                if "温馨提示" not in all_lines[idx + 1]:
+                                    target_status = all_lines[idx + 1]
+                                else:
+                                    target_status = "暂无物流结果"
                             break
 
                     print(f"========== [{current_time}] 查询结果 ==========")
@@ -185,10 +188,10 @@ def auto_query():
 
 
 if __name__ == "__main__":
-    print("程序作者：bilibili@Personal_Maker vs DouBao")
+    print("作者：bilibili@Personal_Maker vs DouBao")
     print("该项目不考虑长期维护！config内容无加密，请谨慎分享config文件！！！！")
-    print("如产生不良后果，责任自负，作者概不负责")
-    print("若查询结果为“温馨提示：”，则说明暂无物流信息")
-    print("如果认为有用，请在GitHub/Gitee上给个Star吧~")
+    print("若产生不良后果，责任自负，作者概不负责")
+    # print("若查询结果为“温馨提示：”，则说明暂无物流信息")
+    print("如果认为有用，就在GitHub/Gitee上给个Star吧~")
     time.sleep(1)
     auto_query()
