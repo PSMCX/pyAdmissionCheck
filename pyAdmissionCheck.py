@@ -194,5 +194,6 @@ if __name__ == "__main__":
     # print("若查询结果为“温馨提示：”，则说明暂无物流信息")
     print("如果认为有用，就在GitHub/Gitee上给个Star吧~")
     print("<Github> https://github.com/PSMCX/pyAdmissionCheck")
+    print("<Gitee> https://gitee.com/Personal_Maker/pyAdmissionCheck")
     time.sleep(1)
     auto_query()
