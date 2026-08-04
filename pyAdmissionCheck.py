@@ -7,6 +7,13 @@ import os
 import sys
 
 # ===================== 路径兼容：源码 / exe打包通用 =====================
+# 只保留后四个字符，其他替换成*
+def mask_string(s: str) -> str:
+    if len(s) <= 4:
+        return s
+    return "*" * (len(s) - 4) + s[-4:]
+
+
 def get_app_root():
     """自动获取程序根目录（py源码 / exe打包通用）"""
     if getattr(sys, 'frozen', False):
@@ -63,6 +70,7 @@ def load_config():
 cfg, CONFIG_FILE_PATH = load_config()
 TARGET_URL = "https://gjzwfw.www.gov.cn/col/col1388/index.html"
 INPUT_CONTENT = cfg["INPUT_CONTENT"]
+MASK_INPUT_CONTENT = mask_string(cfg["INPUT_CONTENT"])
 LOOP_INTERVAL = cfg["LOOP_INTERVAL"]
 HEADLESS = cfg["HEADLESS"]
 WAIT_AFTER_CLICK = cfg["WAIT_AFTER_CLICK"]
@@ -124,10 +132,13 @@ def auto_query():
         page = context.new_page()
 
         print(f"【启动】目标地址：{TARGET_URL}，每{LOOP_INTERVAL}秒查询一次")
-        print(f"当前查询考号：{INPUT_CONTENT}")
+        print(f"当前查询考号：\033[33m{MASK_INPUT_CONTENT}\033[0m")
         print(f"程序目录：{get_app_root()}")
         print(f"上次保存状态：{LAST_SAVED_STATUS}")
         print("Ctrl + C 停止程序\n")
+        print("如果认为有用，就在GitHub/Gitee上给个Star吧~")
+        print("<Github> https://github.com/PSMCX/pyAdmissionCheck")
+        print("<Gitee> https://gitee.com/Personal_Maker/pyAdmissionCheck")
         page.goto(TARGET_URL, timeout=30000)
 
         try:
@@ -191,9 +202,7 @@ if __name__ == "__main__":
     print("作者：bilibili@Personal_Maker vs DouBao")
     print("该项目不考虑长期维护！config内容无加密，请谨慎分享config文件！！！！")
     print("若产生不良后果，责任自负，作者概不负责")
+    print("使用前请检查准考证号或邮件编号是否正确填写（即将在下方黄字呈现），不保留中括号")
     # print("若查询结果为“温馨提示：”，则说明暂无物流信息")
-    print("如果认为有用，就在GitHub/Gitee上给个Star吧~")
-    print("<Github> https://github.com/PSMCX/pyAdmissionCheck")
-    print("<Gitee> https://gitee.com/Personal_Maker/pyAdmissionCheck")
     time.sleep(1)
     auto_query()
