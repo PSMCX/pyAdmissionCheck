@@ -33,29 +33,49 @@ Edge内核、静音、无沙箱、禁用GPU，减少内存占用，无头模式�
     "WAIT_AFTER_CLICK": 1500,
     "last_status": "",
     "last_status_update_time": "",
+    "MSG_BOX": true,
     "MAIL": false,
     "SENDER": "xxx@qq.com",
     "AUTHORIZATION_CODE": "NOT PASSWORD",
-    "REVEIVER": "xxx@xxx.com",
+    "RECEIVER": "xxx@xxx.com",
     "SMTP_SERVER": "smtp.qq.com",
     "SMTP_PORT": 465
 } 
 ```
 ### 2. 字段详细释义
-| 配置项                       | 类型           | 说明                                                        | 约束要求                    |
-|---------------------------|--------------|-----------------------------------------------------------|-------------------------|
-| `TARGET_URL`              | string       | 该参数已弃用                                                    | 你改了也没用                  |
-| `INPUT_CONTENT`           | string       | 你的查询编号/准考证号/考生号，程序自动填入页面输入框                               | 填写真实查询内容                |
-| `LOOP_INTERVAL`           | int          | 循环查询间隔，单位：秒                                               | **必须 ≥60**，小于60程序直接退出警告 |
-| `HEADLESS`                | bool         | Edge无头模式开关<br>`true`：无浏览器窗口后台静默运行<br>`false`：弹出浏览器可视化窗口调试 | 推荐正式使用true              |
-| `WAIT_AFTER_CLICK`        | int          | 点击查询按钮后页面等待加载时间，单位毫秒                                      | 建议1000~3000             |
-| `last_status`             | string       | 程序自动维护，记录上一次抓取到的录取状态，**无需手动修改**                           | 程序自动读写                  |
-| `last_status_update_time` | string       | 程序自动维护，上次状态更新时间戳，**无需手动修改**                               | 程序自动读写                  |
-| `MAIL`                    | bool         | 是否发送邮件（不会弄就填false）                                        | 是：ture;否：false          |
-| `SENDER`                  | string       | 发件人邮箱                                                     | 建议QQ邮箱，这样你只要改授权码就行      |
-| `AUTHORIZATION_CODE`      | string       | 授权码，不是密码！！！                                               | 自行搜索获取教程，实在不会就别开这个功能    |
-| `REVEIVER`                | string       | 收件人邮箱                                                     | 不能与发件人邮箱相同，邮箱种类自由       |
-| `SMTP_SERVER & SMTP_PORT`          | string & int | 邮箱对应smtp服务器和代码                                            | 自行在网上搜索，这里提供了QQ邮箱的，是正确的 |
+| 配置项                       | 类型     | 说明                                                        | 约束要求                      |
+|---------------------------|--------|-----------------------------------------------------------|---------------------------|
+| `TARGET_URL`              | string | 该参数已弃用                                                    | 你改了也没用                    |
+| `INPUT_CONTENT`           | string | 你的邮件号/准考证号，填纯数字，不保留中括号，如上例所示                              | 填写真实查询内容                  |
+| `LOOP_INTERVAL`           | int    | 循环查询间隔，单位：秒                                               | **必须 ≥60**，小于60程序直接退出警告   |
+| `HEADLESS`                | bool   | Edge无头模式开关<br>`true`：无浏览器窗口后台静默运行<br>`false`：弹出浏览器可视化窗口调试 | 推荐正式使用true                |
+| `WAIT_AFTER_CLICK`        | int    | 点击查询按钮后页面等待加载时间，单位毫秒                                      | 建议1000~3000               |
+| `last_status`             | string | 程序自动维护，记录上一次抓取到的录取状态，**无需手动修改**                           | 程序自动读写                    |
+| `last_status_update_time` | string | 程序自动维护，上次状态更新时间戳，**无需手动修改**                               | 程序自动读写                    |
+| `MSG_BOX`                 | bool   | 是否弹出提示窗口                                                  | 是：ture;否：false            |
+| `MAIL`                    | bool   | 是否发送邮件（不会弄就填false）                                        | 是：ture;否：false            |
+| `SENDER`                  | string | 发件人邮箱                                                     | 建议QQ邮箱，这样你只要改授权码就行        |
+| `AUTHORIZATION_CODE`      | string | 授权码，不是密码！！！                                               | 自行搜索获取教程，实在不会就别开这个功能      |
+| `RECEIVER`                | string | 收件人邮箱                                                     | 不能与发件人邮箱相同，邮箱种类自由         |
+| `SMTP_SERVER` | string | 邮箱对应smtp服务器地址                                         | 这里提供了QQ邮箱的，是正确的，其他常见邮箱见下表 |
+| `SMTP_PORT` | int    | 邮箱对应smtp服务器地址对应的SSL端口                                     | 这里提供了QQ邮箱的，是正确的，其他常见邮箱见下表 |
+
+> 常用邮箱SMTP服务器地址及SSL端口表
+> 
+> | 邮箱服务商       | SMTP服务器地址          | SSL端口 |
+> | ---------------- | ----------------------- | ------- |
+> | QQ邮箱           | smtp.qq.com             | 465     |
+> | 163网易邮箱      | smtp.163.com            | 465     |
+> | 126邮箱          | smtp.126.com            | 465     |
+> | Gmail谷歌邮箱    | smtp.gmail.com          | 465     |
+> | Outlook/Hotmail  | smtp.office365.com      | 465     |
+> | 新浪邮箱(sina)   | smtp.sina.com           | 465     |
+> | 搜狐邮箱(sohu)   | smtp.sohu.com           | 465     |
+> | 139移动邮箱      | smtp.139.com            | 465     |
+> | 189电信邮箱      | smtp.189.cn             | 465     |
+> | 阿里云企业邮箱   | smtp.mxhichina.com      | 465     |
+> | 腾讯企业邮箱     | smtp.exmail.qq.com      | 465     |
+
 ### 3. 配置文件注意事项 
 1. 文件必须命名为 `config.json`，和脚本/exe放在**同一文件夹**；
 2. JSON语法严格，键名双引号、逗号不能多余，中文无需转义；
@@ -73,8 +93,12 @@ pip install playwright
 # 安装Edge浏览器驱动（chromium内核）
 python -m playwright install msedge 
 ```
-2. 在脚本同目录新建 `config.json`，填入你的查询信息；
+2. 在脚本同目录打开 `config.json`，填入你的查询信息；
+
+   > 可以使用记事本（Notepad）等文本编辑工具打开并修改
+
 3. 启动程序 ```bash python main.py ``` 
+
 4. 停止程序：控制台按下 `Ctrl + C` 正常关闭浏览器退出。
 ### 方式2：打包exe运行（无Python环境，普通用户）
 1. 先完成上述依赖安装，执行打包命令（见下方「项目构建」）；

@@ -1,5 +1,4 @@
 from email.mime.multipart import MIMEMultipart
-
 from playwright.sync_api import sync_playwright
 import time
 import tkinter as tk
@@ -7,6 +6,7 @@ from tkinter import messagebox
 import json
 import os
 import sys
+import threading  # 新增多线程模块
 
 import smtplib
 from email.mime.text import MIMEText
@@ -15,7 +15,6 @@ from email.header import Header  # 关键：中文编码头
 
 def send_email(content):
     # 邮件正文
-    # content = "测试邮件内容"
     msg = MIMEText(content, "plain", "utf-8")
 
     # ========== 修复核心：Header编码处理中文发件人 ==========
@@ -54,10 +53,15 @@ def get_app_root():
         return os.path.dirname(os.path.abspath(__file__))
 
 def on_exit():
+    # 异常提示弹窗无需线程，程序直接退出
+    root = tk.Tk()
+    root.withdraw()
     messagebox.showinfo("错误", "程序异常，请检查配置文件或网络！")
     messagebox.showinfo("错误", "若确认无误，请手动访问该查询网站，有任何验证手段，则该程序失效！")
     messagebox.showinfo("错误", "请手动重启该程序")
+    root.destroy()
     exit()
+
 MIN = 6
 def load_config():
     app_dir = get_app_root()
@@ -73,7 +77,7 @@ def load_config():
     try:
         with open(config_path, "r", encoding="utf-8") as f:
             config = json.load(f)
-        need_keys = ["TARGET_URL", "INPUT_CONTENT", "LOOP_INTERVAL", "HEADLESS", "WAIT_AFTER_CLICK", "MAIL", "SENDER", "AUTHORIZATION_CODE", "REVEIVER", "SMTP_SERVER", "SMTP_PORT"]
+        need_keys = ["TARGET_URL", "INPUT_CONTENT", "LOOP_INTERVAL", "HEADLESS", "WAIT_AFTER_CLICK", "MAIL", "SENDER", "AUTHORIZATION_CODE", "RECEIVER", "SMTP_SERVER", "SMTP_PORT", "MSG_BOX"]
         for key in need_keys:
             if key not in config:
                 raise Exception(f"配置文件缺少字段：{key}")
@@ -107,10 +111,11 @@ WAIT_AFTER_CLICK = cfg["WAIT_AFTER_CLICK"]
 # 读取上次保存的状态
 LAST_SAVED_STATUS = cfg.get("last_status", "")
 
+msg_box = cfg["MSG_BOX"]
 mail = cfg["MAIL"]
 sender_email = cfg["SENDER"]
 auth_code = cfg["AUTHORIZATION_CODE"]
-recv_email = cfg["REVEIVER"]
+recv_email = cfg["RECEIVER"]
 
 smtp_server = cfg["SMTP_SERVER"]
 smtp_port = cfg["SMTP_PORT"]
@@ -137,19 +142,30 @@ def save_status_to_config(status_text: str):
         print(f"写入状态到配置文件失败: {str(e)}")
 
 
-def show_alert(status_text: str):
-    """置顶弹窗，展示完整target_status（包含温馨提示）"""
+def _alert_thread_task(status_text: str):
+    """子线程内部执行弹窗逻辑，独立窗口不阻塞主循环"""
     root = tk.Tk()
     root.withdraw()
     root.attributes("-topmost", True)
-    # 弹窗标题：温馨提示，内容为完整状态文本
-    result = messagebox.showinfo("录取状态更新", status_text)
+    messagebox.showinfo("录取状态更新", status_text)
     root.destroy()
-    return result
+
+def show_alert(status_text: str):
+    """新开独立守护线程弹出置顶弹窗，不阻塞查询循环"""
+    alert_thread = threading.Thread(
+        target=_alert_thread_task,
+        args=(status_text,),
+        daemon=True  # 主程序退出自动销毁弹窗线程
+    )
+    alert_thread.start()
+    print(f"弹窗线程已启动，不阻塞查询循环")
+
+
 if LOOP_INTERVAL < MIN * 10:
     messagebox.showinfo("警告",
                         "你的访问过于频繁，为保证网站正常运行，请在将查询间隔设置在60s以上！")
     exit()
+
 def auto_query():
     global LAST_SAVED_STATUS
     with sync_playwright() as p:
@@ -190,7 +206,6 @@ def auto_query():
                     alert_btn = page.locator("#okAlert")
                     if alert_btn.is_visible(timeout=500):
                         alert_btn.click()
-                        # print(f"[{current_time}] 查询无结果，自动点击弹窗【确定】")
                         page.wait_for_timeout(800)
 
                     result_text = page.locator("body").text_content().strip()
@@ -211,14 +226,14 @@ def auto_query():
                         print(f"配置内上次状态：{LAST_SAVED_STATUS}")
                         # ==================== 核心判断逻辑 ====================
                         if target_status != LAST_SAVED_STATUS:
-                            # 内容完全一致：弹窗 + 保存
+                            # 内容更新：邮件、保存、弹窗（线程不阻塞）
                             print(f"[{current_time}] \033[32m录取结果更新！\033[0m")
                             if mail:
                                 send_email(target_status)
-                            show_alert(target_status)
                             save_status_to_config(target_status)
+                            if msg_box:
+                                show_alert(target_status)
                         else:
-                            # 不一致：不弹窗、不保存
                             print(f"[{current_time}] 暂无新消息")
                     else:
                         print("未找到【当前状态】对应内容，跳过处理")
@@ -239,9 +254,9 @@ def auto_query():
 
 if __name__ == "__main__":
     print("作者：bilibili@Personal_Maker vs DouBao")
+    print("当前程序版本: v1.2")
     print("该项目不考虑长期维护！config内容无加密，请谨慎分享config文件！！！！")
     print("若产生不良后果，责任自负，作者概不负责")
     print("使用前请检查准考证号或邮件编号是否正确填写（即将在下方黄字呈现），不保留中括号")
-    # print("若查询结果为“温馨提示：”，则说明暂无物流信息")
     time.sleep(1)
     auto_query()
