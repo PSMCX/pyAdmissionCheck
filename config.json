@@ -1,7 +1,7 @@
 {
     "TARGET_URL": "【此参数已废弃，无需更改】",
     "INPUT_CONTENT": "【改为你的准考证号或邮件编号】",
-    "LOOP_INTERVAL": 60,
+    "LOOP_INTERVAL": 120,
     "HEADLESS": true,
     "WAIT_AFTER_CLICK": 1500,
     "last_status": "暂无物流，请耐心等待",

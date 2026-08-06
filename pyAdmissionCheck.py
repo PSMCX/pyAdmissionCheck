@@ -256,10 +256,10 @@ def auto_query():
 
 if __name__ == "__main__":
     print("作者：bilibili@Personal_Maker vs DouBao")
-    print("当前程序版本: v1.2")
+    print("当前程序版本: v1.3 可能是最终版本")
     print("该项目不考虑长期维护！config内容无加密，请谨慎分享config文件！！！！")
     print("若产生不良后果，责任自负，作者概不负责")
     print("使用前请检查准考证号或邮件编号是否正确填写（即将在下方黄字呈现），不保留中括号，不要多敲空格！具体要求见帮助文档范例")
-    print("使用前请检查网络是否通畅，报错不一定有弹窗提示，该问题正在解决中")
-    # time.sleep(1)
+    print("使用前请检查网络是否通畅，报错不一定有弹窗提示，若程序闪退且无其他问题，请尝试重启程序")
+    time.sleep(0.5)
     auto_query()
