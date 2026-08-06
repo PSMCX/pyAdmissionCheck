@@ -225,13 +225,13 @@ def auto_query():
                     print(f"========== [{current_time}] 查询结果 ==========")
                     if target_status:
                         print(f"当前抓取状态：{target_status}")
-                        print(f"配置内上次状态：{LAST_SAVED_STATUS}")
+                        # print(f"配置内上次状态：{LAST_SAVED_STATUS}")
                         # ==================== 核心判断逻辑 ====================
                         if target_status != LAST_SAVED_STATUS:
                             # 内容更新：邮件、保存、弹窗（线程不阻塞）
-                            print(f"[{current_time}] \033[32m录取结果更新！\033[0m")
+                            print(f"[{current_time}] \033[32m录取通知书邮件状态更新\033[0m")
                             if mail:
-                                send_email("录取通知书邮件更新", target_status)
+                                send_email("录取通知书邮件状态更新", target_status)
                             save_status_to_config(target_status)
                             if msg_box:
                                 show_alert(target_status)
@@ -259,6 +259,7 @@ if __name__ == "__main__":
     print("当前程序版本: v1.2")
     print("该项目不考虑长期维护！config内容无加密，请谨慎分享config文件！！！！")
     print("若产生不良后果，责任自负，作者概不负责")
-    print("使用前请检查准考证号或邮件编号是否正确填写（即将在下方黄字呈现），不保留中括号")
-    time.sleep(1)
+    print("使用前请检查准考证号或邮件编号是否正确填写（即将在下方黄字呈现），不保留中括号，不要多敲空格！具体要求见帮助文档范例")
+    print("使用前请检查网络是否通畅，报错不一定有弹窗提示，该问题正在解决中")
+    # time.sleep(1)
     auto_query()
