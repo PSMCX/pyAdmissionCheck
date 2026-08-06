@@ -1,7 +1,9 @@
 build
 dist
 .idea
-/Learning.exe
-/Learning.spec
-/all_modules.txt
-/pyAdmissionCheck.spec
+*.exe
+*.spec
+*.txt
+*.spec
+*.jpg
+*.psd
