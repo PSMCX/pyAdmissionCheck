@@ -13,15 +13,15 @@ from email.mime.text import MIMEText
 from email.header import Header  # 关键：中文编码头
 
 
-def send_email(content):
+def send_email(subject, content):
     # 邮件正文
     msg = MIMEText(content, "plain", "utf-8")
 
     # ========== 修复核心：Header编码处理中文发件人 ==========
     # 格式：Header(昵称, 'utf-8').encode() + 邮箱
-    msg["From"] = f"{Header('Python推送', 'utf-8').encode()} <{sender_email}>"
+    msg["From"] = f"{Header('pyAdmissionCheck', 'utf-8').encode()} <{sender_email}>"
     msg["To"] = recv_email
-    msg["Subject"] = Header("录取通知书邮件更新", "utf-8").encode()
+    msg["Subject"] = Header(subject, "utf-8").encode()
     # ======================================================
 
     try:
@@ -56,6 +56,8 @@ def on_exit():
     # 异常提示弹窗无需线程，程序直接退出
     root = tk.Tk()
     root.withdraw()
+    if mail:
+        send_email("程序崩溃", "在手动排障前，你将不会通过此程序收到更新通知！")
     messagebox.showinfo("错误", "程序异常，请检查配置文件或网络！")
     messagebox.showinfo("错误", "若确认无误，请手动访问该查询网站，有任何验证手段，则该程序失效！")
     messagebox.showinfo("错误", "请手动重启该程序")
@@ -229,7 +231,7 @@ def auto_query():
                             # 内容更新：邮件、保存、弹窗（线程不阻塞）
                             print(f"[{current_time}] \033[32m录取结果更新！\033[0m")
                             if mail:
-                                send_email(target_status)
+                                send_email("录取通知书邮件更新", target_status)
                             save_status_to_config(target_status)
                             if msg_box:
                                 show_alert(target_status)
