@@ -136,7 +136,7 @@ def save_status_to_config(status_text: str):
         # 写回文件，格式化输出方便阅读
         with open(CONFIG_FILE_PATH, "w", encoding="utf-8") as f:
             json.dump(temp_cfg, f, ensure_ascii=False, indent=4)
-        print(f"状态已写入config.json -> {status_text}")
+        print("状态已写入config.json")
         # 同步更新内存内全局上次状态
         global LAST_SAVED_STATUS
         LAST_SAVED_STATUS = status_text
